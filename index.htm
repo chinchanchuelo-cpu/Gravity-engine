@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GravitySX Engine</title>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='https://imgs.search.brave.com/s3FnbLvH_dS5-vMtIWCfxrvWZ6cU_CPjLTh-ihIjuaU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zbWFs/bGltZy5wbmdrZXku/Y29tL3BuZy9zbWFs/bC82LTYyMDE0X2ds/b3ctY2xpcC1hcnQt/ZG93bmxvYWQtY2ly/Y3Vsby1lbi0zZC1w/bmcucG5n' viewBox='0 0 16 16'><rect width='16' height='16' fill='%233a6ea5'/><circle cx='8' cy='8' r='4' fill='%23a6c9eb'/></svg>" type="image/svg+xml">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root {
+  --xp-silver-bg: #ece9d8;
+  --xp-silver-dark: #d97706;
+  --xp-silver-light: #f5f5f5;
+  --xp-border-light: #ffffff;
+  --xp-border-dark: #aca899;
+  --xp-font: 'Tahoma', 'Segoe UI', sans-serif;
+  --xp-orange-dark: #b8520f;
+  --xp-orange-light: #fbbf24;
+  --xp-orange-gradient-start: #fcd34d;
+  --xp-orange-gradient-end: #d97706;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--xp-silver-bg);
+    font-family: var(--xp-font);
+    font-size: 12px;
+    margin: 0;
+    overflow: hidden;
+    display: flex;
+}
+
+/* MAIN CONTAINER */
+#viewport {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    gap: 8px;
+    padding: 8px;
+}
+
+/* WINDOW STYLE */
+.xp-window {
+    background-color: var(--xp-silver-light);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    box-shadow: 1px 1px 0 0 #000000 inset;
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* TITLE BAR */
+.xp-title-bar {
+    background: linear-gradient(to right, #fcd34d 0%, #d97706 100%);
+    color: white;
+    padding: 2px 4px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-shadow: 1px 1px 1px #000000;
+    font-size: 13px;
+    min-height: 20px;
+    cursor: move;
+}
+
+.xp-title-text {
+    flex: 1;
+}
+
+.xp-title-buttons {
+    display: flex;
+    gap: 2px;
+}
+
+.xp-title-btn {
+    background: linear-gradient(to bottom, #f5f5f5 0%, #c0c0c0 100%);
+    border: 1px solid;
+    border-color: #dfdfdf #808080 #808080 #dfdfdf;
+    font-family: var(--xp-font);
+    font-size: 10px;
+    width: 16px;
+    height: 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    line-height: 1;
+}
+
+.xp-title-btn:active {
+    border-color: #808080 #dfdfdf #dfdfdf #808080;
+    background: linear-gradient(to bottom, #c0c0c0 0%, #f5f5f5 100%);
+}
+
+/* WINDOW CONTENT */
+.xp-content {
+    padding: 6px;
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    background: var(--xp-silver-light);
+    margin: 2px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.xp-content::-webkit-scrollbar {
+    width: 16px;
+}
+
+.xp-content::-webkit-scrollbar-track {
+    background: var(--xp-silver-bg);
+    border: 1px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark);
+}
+
+.xp-content::-webkit-scrollbar-thumb {
+    background: linear-gradient(to right, #dfdfdf 0%, #808080 100%);
+    border: 1px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+}
+
+/* CONTROL PANEL */
+.control-panel {
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* GROUPBOX */
+.xp-groupbox {
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    padding: 10px;
+    margin: 4px 0;
+    background: var(--xp-silver-light);
+}
+
+.xp-groupbox-title {
+    font-weight: bold;
+    color: #d97706;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+/* LABELS AND INPUT */
+label {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #000000;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+    width: 100%;
+    padding: 3px;
+    border: 2px solid;
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+    background: white;
+    font-family: var(--xp-font);
+    font-size: 12px;
+    margin-top: 2px;
+    box-sizing: border-box;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+    outline: none;
+    border-color: #d97706;
+}
+
+/* COLOR PICKER */
+input[type="color"] {
+    width: 100%;
+    height: 30px;
+    cursor: pointer;
+    border: 2px solid;
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+    padding: 2px;
+    margin-top: 2px;
+}
+
+/* BUTTONS */
+.xp-btn {
+    background: linear-gradient(to bottom, #ffffff 0%, #ece9d8 100%);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    font-family: var(--xp-font);
+    font-size: 12px;
+    padding: 5px 15px;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 0 #ffffff;
+    margin-top: 4px;
+    width: 100%;
+    text-align: center;
+}
+
+.xp-btn:hover {
+    background: linear-gradient(to bottom, #ffffff 0%, #dfdfdf 100%);
+}
+
+.xp-btn:active {
+    background: #ece9d8;
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+    box-shadow: inset 1px 1px 2px #aca899;
+}
+
+.xp-btn:disabled {
+    color: #aca899;
+    text-shadow: 1px 1px 0 #ffffff;
+}
+
+/* BUTTON GROUP */
+.button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.button-group.full {
+    grid-template-columns: 1fr;
+}
+
+/* MODE BUTTONS */
+.mode-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.mode-btn {
+    background: linear-gradient(to bottom, #ffffff 0%, #ece9d8 100%);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    font-family: var(--xp-font);
+    font-size: 12px;
+    padding: 5px;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 0 #ffffff;
+}
+
+.mode-btn:hover {
+    background: linear-gradient(to bottom, #ffffff 0%, #dfdfdf 100%);
+}
+
+.mode-btn.active {
+    background: #ece9d8;
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+    box-shadow: inset 1px 1px 2px #aca899;
+}
+
+/* SIMULATION AREA */
+#simulation {
+    flex: 1;
+    position: relative;
+    background: #7c2d12;
+    overflow: hidden;
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+}
+
+/* STATUS BAR */
+.xp-statusbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 22px;
+    background: linear-gradient(to bottom, #fed7aa 0%, #d97706 100%);
+    border-top: 1px solid #ffffff;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    font-size: 11px;
+    color: #000000;
+}
+
+.status-item {
+    border: 2px solid;
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+    padding: 2px 4px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: var(--xp-silver-light);
+}
+
+.status-item:first-child {
+    flex: 2;
+}
+
+/* INFO PANEL */
+.xp-info-panel {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--xp-silver-light);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    padding: 6px;
+    box-shadow: 1px 1px 0 0 #000000;
+    font-size: 11px;
+    width: 200px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    border-bottom: 1px dotted #aca899;
+    padding-bottom: 2px;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+}
+
+.info-label {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.info-value {
+    text-align: right;
+    color: #000000;
+}
+
+/* DIALOG BOX */
+.xp-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--xp-silver-light);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    box-shadow: 1px 1px 0 0 #000000, inset 1px 1px 0 0 #ffffff;
+    padding: 4px;
+    z-index: 1000;
+    min-width: 300px;
+}
+
+.xp-dialog-title {
+    background: linear-gradient(to right, #a6c9eb 0%, #3a6ea5 100%);
+    color: white;
+    padding: 2px 4px;
+    font-weight: bold;
+    text-shadow: 1px 1px 1px #000000;
+    margin-bottom: 8px;
+}
+
+.xp-dialog-content {
+    padding: 8px;
+    border: 1px inset var(--xp-border-dark);
+    background: white;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.dialog-btn {
+    min-width: 75px;
+    background: linear-gradient(to bottom, #ffffff 0%, #ece9d8 100%);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    font-family: var(--xp-font);
+    font-size: 12px;
+    padding: 4px 12px;
+    cursor: pointer;
+}
+
+.dialog-btn:active {
+    border-color: var(--xp-border-dark) var(--xp-border-light) var(--xp-border-light) var(--xp-border-dark);
+}
+</style>
+</head>
+
+<body>
+
+<div id="viewport">
+    
+    <!-- CONTROL PANEL WINDOW -->
+    <div class="xp-window control-panel">
+        <div class="xp-title-bar">
+            <span class="xp-title-text">Gravity Engine</span>
+            <div class="xp-title-buttons">
+                <button class="xp-title-btn" onclick="alert('Minimize')">M</button>
+                <button class="xp-title-btn" onclick="alert('Maximize')">M</button>
+                <button class="xp-title-btn" onclick="alert('Close')">C</button>
+            </div>
+        </div>
+
+        <div class="xp-content">
+
+            <!-- SIMULATION MODE -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Simulation Mode</div>
+                <div class="mode-buttons">
+                    <button class="mode-btn active" id="btn3d" onclick="setViewMode('3D')">3D</button>
+                    <button class="mode-btn" id="btn2d" onclick="setViewMode('2D')">2D</button>
+                </div>
+            </div>
+
+            <!-- WORLD SETTINGS -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">World Settings</div>
+                
+                <label>Gravity (m/s²)</label>
+                <input type="number" id="gravityScalar" value="0.05" step="0.01" min="0">
+
+                <label>Damping</label>
+                <input type="number" id="damping" value="1.0" step="0.01" min="0.1" max="1">
+
+                <label>Restitution</label>
+                <input type="number" id="restitution" value="0.6" step="0.1" min="0" max="1">
+
+                <label>Friction</label>
+                <input type="number" id="friction" value="0.5" step="0.1" min="0">
+            </div>
+
+            <!-- GRAVITY SOURCE -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Gravity Source</div>
+                
+                <label>G Constant</label>
+                <input type="number" id="planetGravity" value="5.0" step="0.1" min="0">
+
+                <button class="xp-btn" onclick="spawnGravitySource()">Add Source</button>
+            </div>
+
+            <!-- OBJECT CREATION -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Create Object</div>
+                
+                <label>Shape Type</label>
+                <select id="customGeometry">
+                    <option value="sphere">Sphere</option>
+                    <option value="box">Box</option>
+                    <option value="torus">Torus</option>
+                </select>
+
+                <label>Scale</label>
+                <input type="number" id="customRadius" value="1.0" step="0.1" min="0.2">
+
+                <label>Mass</label>
+                <input type="number" id="customMass" value="1.0" step="0.1" min="0.1">
+
+                <label>Physics State</label>
+                <select id="customSpawnState">
+                    <option value="orbital">Orbital</option>
+                    <option value="normal">Dynamic</option>
+                    <option value="static">Static</option>
+                </select>
+
+                <label>Color</label>
+                <input type="color" id="customColor" value="#d97706">
+
+                <button class="xp-btn" onclick="spawnRigidbody()">Spawn Object</button>
+            </div>
+
+            <!-- COLORS -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Colors</div>
+                
+                <label>Object Color</label>
+                <input type="color" id="colorSpheres" value="#d97706" oninput="updateObjectColors()">
+
+                <label>Gravity Source</label>
+                <input type="color" id="colorPlanets" value="#ea580c" oninput="updateObjectColors()">
+
+                <label>Environment</label>
+                <input type="color" id="colorSpace" value="#7c2d12" oninput="updateObjectColors()">
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Controls</div>
+                
+                <button class="xp-btn" onclick="spawnNormalSphereDirect()">Standard Sphere</button>
+                <button class="xp-btn" onclick="resetScene()">Clear Scene</button>
+            </div>
+
+            <!-- HELP -->
+            <div class="xp-groupbox">
+                <div class="xp-groupbox-title">Help</div>
+                <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #000000;">
+                    Click and drag objects to move them. Release to apply momentum. Objects are influenced by gravity and collisions.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SIMULATION VIEWPORT -->
+    <div class="xp-window" style="flex: 1;">
+        <div class="xp-title-bar">
+            <span class="xp-title-text">View</span>
+            <div class="xp-title-buttons">
+                <button class="xp-title-btn" onclick="alert('Minimize')">M</button>
+                <button class="xp-title-btn" onclick="alert('Maximize')">M</button>
+                <button class="xp-title-btn" onclick="alert('Close')">C</button>
+            </div>
+        </div>
+
+        <div id="simulation">
+            <div class="xp-info-panel">
+                <div class="info-row">
+                    <span class="info-label">Bodies:</span>
+                    <span class="info-value" id="bodyCount">0</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Sources:</span>
+                    <span class="info-value" id="sourceCount">0</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">FPS:</span>
+                    <span class="info-value" id="fpsValue">60</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Mode:</span>
+                    <span class="info-value" id="modeValue">3D</span>
+                </div>
+            </div>
+
+            <div class="xp-statusbar">
+                <div class="status-item" id="statusMain">Ready</div>
+                <div class="status-item" id="statusTime">Time: 0.00s</div>
+                <div class="status-item" id="statusEnergy">Energy: 0.00J</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+/* PERFORMANCE */
+let frameCount = 0;
+let lastTime = Date.now();
+let currentFPS = 60;
+let simulationTime = 0;
+
+function updateMetrics() {
+    frameCount++;
+    const now = Date.now();
+    if (now - lastTime >= 1000) {
+        currentFPS = frameCount;
+        frameCount = 0;
+        lastTime = now;
+    }
+    
+    document.getElementById("bodyCount").textContent = rigidbodies.length;
+    document.getElementById("sourceCount").textContent = gravitySources.length;
+    document.getElementById("fpsValue").textContent = currentFPS;
+    
+    simulationTime += 16 / 1000;
+    document.getElementById("statusTime").textContent = "Time: " + simulationTime.toFixed(2) + "s";
+    
+    let totalEnergy = 0;
+    for (let rb of rigidbodies) {
+        let v = Math.sqrt(rb.vx * rb.vx + rb.vy * rb.vy + rb.vz * rb.vz);
+        totalEnergy += 0.5 * rb.mass * v * v;
+    }
+    document.getElementById("statusEnergy").textContent = "Energy: " + totalEnergy.toFixed(2) + "J";
+}
+
+/* THREE.JS */
+const container = document.getElementById("simulation");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x7c2d12);
+
+let currentMode = '3D';
+
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 5000);
+const targetCameraPos = new THREE.Vector3(0, 40, 60);
+camera.position.copy(targetCameraPos);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(container.clientWidth, container.clientHeight - 22);
+renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+const ambientLight = new THREE.AmbientLight(0x777777, 0.8);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+dirLight.position.set(30, 80, 40);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+dirLight.shadow.camera.far = 500;
+scene.add(dirLight);
+
+/* FLOOR */
+const createChessTexture = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    const size = 128;
+    
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(size, size, size, size);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(1250, 1250);
+    return texture;
+};
+
+const floorGeo = new THREE.PlaneGeometry(5000, 5000);
+const floorMat = new THREE.MeshStandardMaterial({ 
+    map: createChessTexture(), 
+    roughness: 0.8 
+});
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* PHYSICS */
+let rigidbodies = [];
+let gravitySources = [];
+let floatingEquations = [];
+
+let activeDrag = null;
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let dragPlane = new THREE.Plane();
+const intersection = new THREE.Vector3();
+const dragOffset = new THREE.Vector3();
+
+let lastMousePos = new THREE.Vector3();
+let mouseVelocity3D = new THREE.Vector3();
+
+/* EQUATIONS */
+function createFloatingEquation(text, x, y, z) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.font = 'Bold 24px "Tahoma"';
+    ctx.fillStyle = '#CCCCCC';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 64);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.7 });
+    const sprite = new THREE.Sprite(spriteMaterial);
+    
+    sprite.position.set(x, y + 3, z);
+    sprite.scale.set(12, 3, 1);
+    
+    scene.add(sprite);
+    floatingEquations.push({
+        sprite: sprite,
+        opacity: 0.7,
+        age: 0
+    });
+}
+
+/* RIGIDBODY */
+class Rigidbody {
+    constructor(x, y, z, customProps) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.radius = customProps.radius || 1.0;
+        this.mass = customProps.mass || 1.0;
+        this.shapeType = customProps.shapeType || 'sphere';
+        this.isPlanet = false;
+        
+        this.spawnState = customProps.spawnState || 'orbital';
+        this.isStatic = (this.spawnState === "static");
+
+        this.vx = 0;
+        this.vy = 0;
+        this.vz = 0;
+
+        if (gravitySources.length > 0 && this.spawnState === "orbital") {
+            let closestPlanet = gravitySources[0];
+            let minDist = Infinity;
+            
+            for(let g of gravitySources) {
+                let dX = this.x - g.x;
+                let dZ = this.z - g.z;
+                let distance = Math.sqrt(dX*dX + dZ*dZ);
+                if (distance < minDist) {
+                    minDist = distance;
+                    closestPlanet = g;
+                }
+            }
+
+            let dx = this.x - closestPlanet.x;
+            let dz = this.z - closestPlanet.z;
+            let r = Math.sqrt(dx*dx + dz*dz);
+            
+            if (r > 0) {
+                let G = parseFloat(document.getElementById("planetGravity").value);
+                let orbitalSpeed = Math.sqrt(G / r);
+                
+                this.vx = (-dz / r) * orbitalSpeed;
+                this.vz = (dx / r) * orbitalSpeed;
+                
+                createFloatingEquation("Orbital", this.x, this.y, this.z);
+            }
+        } else if (this.spawnState === "normal") {
+            createFloatingEquation("Dynamic", this.x, this.y, this.z);
+        } else {
+            createFloatingEquation("Static", this.x, this.y, this.z);
+        }
+
+        let geometry;
+        if (this.shapeType === 'box') {
+            geometry = new THREE.BoxGeometry(this.radius * 1.5, this.radius * 1.5, this.radius * 1.5);
+        } else if (this.shapeType === 'torus') {
+            geometry = new THREE.TorusGeometry(this.radius * 0.8, this.radius * 0.3, 8, 24);
+            geometry.rotateX(Math.PI / 2);
+        } else {
+            geometry = new THREE.SphereGeometry(this.radius, 16, 16);
+        }
+
+        this.material = new THREE.MeshStandardMaterial({ 
+            color: customProps.color || document.getElementById("colorSpheres").value, 
+            roughness: 0.4,
+            metalness: 0.2
+        });
+        this.mesh = new THREE.Mesh(geometry, this.material);
+        this.mesh.castShadow = true;
+        this.mesh.receiveShadow = true;
+        this.mesh.userData.physicsObject = this;
+        scene.add(this.mesh);
+
+        this.trailPositions = [];
+        this.maxTrailPoints = 60;
+        const trailGeo = new THREE.BufferGeometry();
+        this.trailPointsArray = new Float32Array(this.maxTrailPoints * 3);
+        trailGeo.setAttribute('position', new THREE.BufferAttribute(this.trailPointsArray, 3));
+        const trailMat = new THREE.LineBasicMaterial({ color: customProps.color, transparent: true, opacity: 0.25, linewidth: 1 });
+        this.trailLine = new THREE.Line(trailGeo, trailMat);
+        scene.add(this.trailLine);
+
+        this.render();
+    }
+
+    update() {
+        if (activeDrag === this) return;
+
+        let gScalar = parseFloat(document.getElementById("gravityScalar").value);
+        this.vy -= gScalar;
+
+        const damp = parseFloat(document.getElementById("damping").value);
+        this.vx *= damp;
+        this.vy *= damp;
+        this.vz *= damp;
+
+        this.x += this.vx;
+        this.y += this.vy;
+        this.z += this.vz;
+
+        if (currentMode === '2D') {
+            this.z = 0;
+            this.vz = 0;
+        }
+
+        if (this.y < this.radius) {
+            this.y = this.radius;
+            
+            if (this.isStatic) {
+                this.vx = 0; this.vy = 0; this.vz = 0;
+            } else {
+                let rest = parseFloat(document.getElementById("restitution").value);
+                this.vy *= -rest;
+                if (Math.abs(this.vy) > 0.1) {
+                    createFloatingEquation("Bounce", this.x, this.y, this.z);
+                }
+            }
+        }
+
+        this.render();
+        if (!this.isStatic) this.updateTrail();
+    }
+
+    updateTrail() {
+        this.trailPositions.push(new THREE.Vector3(this.x, this.y, this.z));
+        if (this.trailPositions.length > this.maxTrailPoints) {
+            this.trailPositions.shift();
+        }
+        const positions = this.trailLine.geometry.attributes.position.array;
+        for (let i = 0; i < this.trailPositions.length; i++) {
+            positions[i * 3] = this.trailPositions[i].x;
+            positions[i * 3 + 1] = this.trailPositions[i].y;
+            positions[i * 3 + 2] = this.trailPositions[i].z;
+        }
+        this.trailLine.geometry.attributes.position.needsUpdate = true;
+        this.trailLine.geometry.setDrawRange(0, this.trailPositions.length);
+    }
+
+    render() {
+        this.mesh.position.set(this.x, this.y, this.z);
+        if (this.shapeType !== 'sphere' && !this.isStatic) {
+            this.mesh.rotation.y += 0.01;
+            this.mesh.rotation.x += 0.005;
+        }
+    }
+
+    destroy() {
+        scene.remove(this.mesh);
+        scene.remove(this.trailLine);
+    }
+}
+
+/* GRAVITY SOURCE */
+class GravitySource {
+    constructor(x, y, z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.radius = 2.2;
+        this.isPlanet = true;
+
+        this.vx = 0; this.vy = 0; this.vz = 0;
+
+        const geometry = new THREE.SphereGeometry(this.radius, 24, 24);
+        this.material = new THREE.MeshStandardMaterial({ 
+            color: document.getElementById("colorPlanets").value, 
+            emissive: 0x220000,
+            roughness: 0.6,
+            metalness: 0.1
+        });
+        this.mesh = new THREE.Mesh(geometry, this.material);
+        this.mesh.castShadow = true;
+        this.mesh.receiveShadow = true;
+        this.mesh.userData.physicsObject = this;
+
+        scene.add(this.mesh);
+        this.render();
+        createFloatingEquation("Source", this.x, this.y, this.z);
+    }
+
+    update() {
+        if (activeDrag === this) return;
+        if (currentMode === '2D') this.z = 0;
+        this.render();
+    }
+
+    render() {
+        this.mesh.position.set(this.x, this.y, this.z);
+    }
+
+    destroy() {
+        scene.remove(this.mesh);
+    }
+}
+
+/* INPUT */
+window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight - 22);
+});
+
+container.addEventListener('mousedown', (e) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    
+    const clickTargets = [...rigidbodies.map(r => r.mesh), ...gravitySources.map(g => g.mesh)];
+    const intersects = raycaster.intersectObjects(clickTargets);
+
+    if (intersects.length > 0) {
+        const hitMesh = intersects[0].object;
+        activeDrag = hitMesh.userData.physicsObject;
+        
+        const normal = new THREE.Vector3();
+        camera.getWorldDirection(normal);
+        normal.negate(); 
+        
+        dragPlane.setFromNormalAndCoplanarPoint(normal, intersects[0].point);
+        
+        if (raycaster.ray.intersectPlane(dragPlane, intersection)) {
+            dragOffset.copy(activeDrag.mesh.position).sub(intersection);
+            lastMousePos.copy(activeDrag.mesh.position);
+        }
+    }
+});
+
+container.addEventListener('mousemove', (e) => {
+    if (!activeDrag) return;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    
+    if (raycaster.ray.intersectPlane(dragPlane, intersection)) {
+        const targetPos = intersection.add(dragOffset);
+        
+        mouseVelocity3D.copy(targetPos).sub(lastMousePos);
+        lastMousePos.copy(targetPos);
+
+        activeDrag.x = targetPos.x;
+        activeDrag.y = Math.max(activeDrag.radius, targetPos.y);
+        activeDrag.z = (currentMode === '2D') ? 0 : targetPos.z;
+
+        activeDrag.vx = 0; activeDrag.vy = 0; activeDrag.vz = 0;
+        activeDrag.render();
+    }
+});
+
+window.addEventListener('mouseup', () => {
+    if (activeDrag && !activeDrag.isPlanet) {
+        if (!activeDrag.isStatic) {
+            activeDrag.vx = mouseVelocity3D.x * 0.35;
+            activeDrag.vy = mouseVelocity3D.y * 0.35;
+            activeDrag.vz = (currentMode === '2D') ? 0 : mouseVelocity3D.z * 0.35;
+        }
+    }
+    activeDrag = null;
+    mouseVelocity3D.set(0, 0, 0);
+});
+
+/* COLORS */
+function updateObjectColors() {
+    const spaceColor = document.getElementById("colorSpace").value;
+    scene.background.set(spaceColor);
+
+    const sphereColor = document.getElementById("colorSpheres").value;
+    rigidbodies.forEach(rb => {
+        if(rb.material.color.getHexString() === "d97706") {
+            rb.material.color.set(sphereColor);
+        }
+    });
+
+    const planetColor = document.getElementById("colorPlanets").value;
+    gravitySources.forEach(g => {
+        g.material.color.set(planetColor);
+    });
+}
+
+function setViewMode(mode) {
+    currentMode = mode;
+    document.getElementById("btn3d").classList.toggle("active", mode === '3D');
+    document.getElementById("btn2d").classList.toggle("active", mode === '2D');
+    document.getElementById("modeValue").textContent = mode;
+    document.getElementById("statusMain").textContent = mode + " Mode Active";
+
+    if (mode === '2D') {
+        targetCameraPos.set(0, 15, 50);
+        rigidbodies.forEach(r => { r.z = 0; r.vz = 0; });
+        gravitySources.forEach(g => { g.z = 0; g.vz = 0; });
+    } else {
+        targetCameraPos.set(0, 40, 60);
+    }
+}
+
+/* SIMULATION */
+function physicsStep() {
+    requestAnimationFrame(physicsStep);
+
+    updateMetrics();
+
+    camera.position.lerp(targetCameraPos, 0.08);
+    camera.lookAt(0, 5, 0);
+
+    for (let i = floatingEquations.length - 1; i >= 0; i--) {
+        let eq = floatingEquations[i];
+        eq.sprite.position.y += 0.04;
+        eq.age += 1;
+        if (eq.age > 60) {
+            eq.opacity -= 0.02;
+            eq.sprite.material.opacity = eq.opacity;
+        }
+        if (eq.opacity <= 0) {
+            scene.remove(eq.sprite);
+            floatingEquations.splice(i, 1);
+        }
+    }
+
+    for (let rb of rigidbodies) rb.update();
+    for (let g of gravitySources) g.update();
+
+    const G = parseFloat(document.getElementById("planetGravity").value);
+    
+    for (let rb of rigidbodies) {
+        if (activeDrag === rb) continue;
+        if (rb.isStatic) continue; 
+        
+        for (let g of gravitySources) {
+            let dir = new THREE.Vector3(g.x - rb.x, g.y - rb.y, g.z - rb.z);
+            if (currentMode === '2D') dir.z = 0;
+
+            let dist = dir.length();
+            
+            if (dist > 1.2) { 
+                dir.normalize();
+                let gravityStrength = (G * rb.mass) / (dist * dist); 
+                
+                rb.vx += dir.x * gravityStrength * 0.1;
+                rb.vy += dir.y * gravityStrength * 0.1;
+                rb.vz += dir.z * gravityStrength * 0.1;
+            }
+        }
+    }
+
+    renderer.render(scene, camera);
+}
+
+/* SPAWN */
+function spawnRigidbody() {
+    const props = {
+        shapeType: document.getElementById("customGeometry").value,
+        radius: parseFloat(document.getElementById("customRadius").value) || 1.0,
+        mass: parseFloat(document.getElementById("customMass").value) || 1.0,
+        color: document.getElementById("customColor").value,
+        spawnState: document.getElementById("customSpawnState").value
+    };
+    executeSpawn(props);
+}
+
+function spawnNormalSphereDirect() {
+    const props = {
+        shapeType: 'sphere',
+        radius: 1.0,
+        mass: 1.0,
+        color: document.getElementById("colorSpheres").value,
+        spawnState: 'normal'
+    };
+    executeSpawn(props);
+}
+
+function executeSpawn(props) {
+    let offsetX = 16 + Math.random() * 3; 
+    let offsetZ = (currentMode === '2D') ? 0 : (16 + Math.random() * 3); 
+
+    if(gravitySources.length > 0 && props.spawnState === "orbital") {
+        const p = gravitySources[0];
+        rigidbodies.push(new Rigidbody(p.x + offsetX, p.y + 2, p.z + offsetZ, props));
+    } else {
+        rigidbodies.push(new Rigidbody((Math.random() - 0.5) * 15, 20, (currentMode === '2D' ? 0 : (Math.random() - 0.5) * 15), props));
+    }
+}
+
+function spawnGravitySource() {
+    const x = (Math.random() - 0.5) * 12;
+    const y = 6 + Math.random() * 4;
+    const z = (currentMode === '2D') ? 0 : (Math.random() - 0.5) * 12;
+    gravitySources.push(new GravitySource(x, y, z));
+}
+
+function resetScene() {
+    rigidbodies.forEach(r => r.destroy());
+    gravitySources.forEach(g => g.destroy());
+    floatingEquations.forEach(eq => scene.remove(eq.sprite));
+    rigidbodies = [];
+    gravitySources = [];
+    floatingEquations = [];
+    simulationTime = 0;
+}
+
+physicsStep();
+
+</script>
+</body>
+</html>
